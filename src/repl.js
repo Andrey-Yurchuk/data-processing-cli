@@ -9,6 +9,7 @@ const { hash } = require('./commands/hash.js');
 const { hashCompare } = require('./commands/hashCompare.js');
 const { encrypt } = require('./commands/encrypt.js');
 const { decrypt } = require('./commands/decrypt.js');
+const { logStats } = require('./commands/logStats.js');
 
 function startRepl(state) {
   const rl = readline.createInterface({
@@ -187,6 +188,21 @@ function startRepl(state) {
           return;
         }
         const ok = await decrypt(input, output, password);
+        if (ok) console.log(state.cwd);
+        else console.log('Operation failed');
+        if (!closed) prompt();
+        return;
+      }
+
+      if (command === 'log-stats') {
+        const input = resolve(parsed.input);
+        const output = resolve(parsed.output);
+        if (!input || !output) {
+          console.log('Invalid input');
+          if (!closed) prompt();
+          return;
+        }
+        const ok = await logStats(input, output);
         if (ok) console.log(state.cwd);
         else console.log('Operation failed');
         if (!closed) prompt();
