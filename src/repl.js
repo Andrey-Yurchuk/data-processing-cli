@@ -1,5 +1,14 @@
 const readline = require('readline');
 const { up, cd, ls } = require('./navigation.js');
+const { parseArgs } = require('./utils/argParser.js');
+const { resolvePath } = require('./utils/pathResolver.js');
+const { csvToJson } = require('./commands/csvToJson.js');
+const { jsonToCsv } = require('./commands/jsonToCsv.js');
+const { count } = require('./commands/count.js');
+const { hash } = require('./commands/hash.js');
+const { hashCompare } = require('./commands/hashCompare.js');
+const { encrypt } = require('./commands/encrypt.js');
+const { decrypt } = require('./commands/decrypt.js');
 
 function startRepl(state) {
   const rl = readline.createInterface({
@@ -69,6 +78,117 @@ function startRepl(state) {
         } else {
           console.log('Operation failed');
         }
+        if (!closed) prompt();
+        return;
+      }
+
+      const parsed = parseArgs(args);
+      const resolve = (p) => (p ? resolvePath(state.cwd, p) : null);
+
+      if (command === 'csv-to-json') {
+        const input = resolve(parsed.input);
+        const output = resolve(parsed.output);
+        if (!input || !output) {
+          console.log('Invalid input');
+          if (!closed) prompt();
+          return;
+        }
+        const ok = await csvToJson(input, output);
+        if (ok) console.log(state.cwd);
+        else console.log('Operation failed');
+        if (!closed) prompt();
+        return;
+      }
+
+      if (command === 'json-to-csv') {
+        const input = resolve(parsed.input);
+        const output = resolve(parsed.output);
+        if (!input || !output) {
+          console.log('Invalid input');
+          if (!closed) prompt();
+          return;
+        }
+        const ok = await jsonToCsv(input, output);
+        if (ok) console.log(state.cwd);
+        else console.log('Operation failed');
+        if (!closed) prompt();
+        return;
+      }
+
+      if (command === 'count') {
+        const input = resolve(parsed.input);
+        if (!input) {
+          console.log('Invalid input');
+          if (!closed) prompt();
+          return;
+        }
+        const ok = await count(input);
+        if (ok) console.log(state.cwd);
+        else console.log('Operation failed');
+        if (!closed) prompt();
+        return;
+      }
+
+      if (command === 'hash') {
+        const input = resolve(parsed.input);
+        if (!input) {
+          console.log('Invalid input');
+          if (!closed) prompt();
+          return;
+        }
+        const algorithm = parsed.algorithm || 'sha256';
+        const save = !!parsed.save;
+        const ok = await hash(input, algorithm, save);
+        if (ok) console.log(state.cwd);
+        else console.log('Operation failed');
+        if (!closed) prompt();
+        return;
+      }
+
+      if (command === 'hash-compare') {
+        const input = resolve(parsed.input);
+        const hashFile = resolve(parsed.hash);
+        if (!input || !hashFile) {
+          console.log('Invalid input');
+          if (!closed) prompt();
+          return;
+        }
+        const algorithm = parsed.algorithm || 'sha256';
+        const ok = await hashCompare(input, hashFile, algorithm);
+        if (ok) console.log(state.cwd);
+        else console.log('Operation failed');
+        if (!closed) prompt();
+        return;
+      }
+
+      if (command === 'encrypt') {
+        const input = resolve(parsed.input);
+        const output = resolve(parsed.output);
+        const password = parsed.password;
+        if (!input || !output || !password) {
+          console.log('Invalid input');
+          if (!closed) prompt();
+          return;
+        }
+        const ok = await encrypt(input, output, password);
+        if (ok) console.log(state.cwd);
+        else console.log('Operation failed');
+        if (!closed) prompt();
+        return;
+      }
+
+      if (command === 'decrypt') {
+        const input = resolve(parsed.input);
+        const output = resolve(parsed.output);
+        const password = parsed.password;
+        if (!input || !output || !password) {
+          console.log('Invalid input');
+          if (!closed) prompt();
+          return;
+        }
+        const ok = await decrypt(input, output, password);
+        if (ok) console.log(state.cwd);
+        else console.log('Operation failed');
         if (!closed) prompt();
         return;
       }
