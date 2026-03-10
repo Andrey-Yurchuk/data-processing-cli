@@ -1,4 +1,5 @@
 const readline = require('readline');
+const { up, cd, ls } = require('./navigation.js');
 
 function startRepl(state) {
   const rl = readline.createInterface({
@@ -6,6 +7,8 @@ function startRepl(state) {
     output: process.stdout,
   });
 
+  let closed = false;
+  rl.on('close', () => { closed = true; });
   rl.on('SIGINT', () => {
     console.log('\nThank you for using Data Processing CLI!');
     rl.close();
@@ -13,10 +16,12 @@ function startRepl(state) {
   });
 
   function prompt() {
-    rl.question('> ', (line) => {
+    if (closed) return;
+    rl.question('> ', async (line) => {
+      if (closed) return;
       const trimmed = line.trim();
       if (!trimmed) {
-        prompt();
+        if (!closed) prompt();
         return;
       }
 
@@ -31,9 +36,45 @@ function startRepl(state) {
         return;
       }
 
-      // TODO: dispatch to command handlers (up, cd, ls, etc.)
+      if (command === 'up') {
+        const moved = await up(state);
+        if (moved) {
+          console.log(state.cwd);
+        }
+        if (!closed) prompt();
+        return;
+      }
+
+      if (command === 'cd') {
+        const pathArg = args.join(' ').trim();
+        if (!pathArg) {
+          console.log('Invalid input');
+          if (!closed) prompt();
+          return;
+        }
+        const ok = await cd(state, pathArg);
+        if (ok) {
+          console.log(state.cwd);
+        } else {
+          console.log('Operation failed');
+        }
+        if (!closed) prompt();
+        return;
+      }
+
+      if (command === 'ls') {
+        const ok = await ls(state);
+        if (ok) {
+          console.log(state.cwd);
+        } else {
+          console.log('Operation failed');
+        }
+        if (!closed) prompt();
+        return;
+      }
+
       console.log('Invalid input');
-      prompt();
+      if (!closed) prompt();
     });
   }
 
