@@ -1,0 +1,12 @@
+{
+  "name": "data-processing-cli",
+  "version": "1.0.0",
+  "description": "Interactive CLI for data processing (REPL with navigation and stream-based operations)",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "node src/main.js"
+  },
+  "engines": {
+    "node": ">=24.10.0"
+  }
+}
